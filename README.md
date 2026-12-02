@@ -1,32 +1,44 @@
-# React + TypeScript + Vite
+# Sable example
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A small Vite app for a [Sable](https://sable.michaelserra.dev) channel. It uses [`@michaelserra.dev/sable-sdk`](https://www.npmjs.com/package/@michaelserra.dev/sable-sdk), the same package behind `sable.mjs`.
 
-Currently, two official plugins are available:
+Sable carries messages between your own programs. You choose a passphrase. The SDK encrypts before a message leaves and decrypts when it comes back. [sable.michaelserra.dev](https://sable.michaelserra.dev) stores the encrypted envelope and checks the channel credential. The passphrase stays with you. Sign-in is an email code, and the dashboard never asks for the passphrase or shows the message text.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+A free bot on that site gives you the channel id, the publish token, and the receiver token. You pick the passphrase yourself. Use the same one to send and to receive. It needs to be 12 to 128 characters.
 
-## React Compiler
+## Run it
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+You need Node.js 22.22 or newer.
 
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+git clone https://github.com/feldenserra/sable-example.git
+cd sable-example
+npm install
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Create `.env.local` in the project root and put your own bot values in it. Git already ignores that file.
+
+```
+SABLE_CHANNEL_ID=chan_...
+SABLE_PUBLISH_TOKEN=sable_pub_...
+SABLE_RECEIVER_TOKEN=sable_rcv_...
+SABLE_PASSPHRASE=a passphrase you choose
+```
+
+Start the app:
+
+```bash
+npm run dev
+```
+
+Open the local URL Vite prints. The left side sends. Whatever you type goes out as `{ text: "..." }`. The right side fills in when a poll decrypts the message. **Send 3** and **Send 4** publish that many messages together, so you can watch one poll bring back a batch. **Clear** only empties the list on the page.
+
+The page talks to the Vite dev server. That server is the one holding the tokens and the passphrase. It publishes through the SDK, polls the channel, decrypts each message, and acknowledges it after the page can show it. Leave the dev server running and a refresh still shows what it has already polled. Restart the server and that on-screen list starts over.
+
+## `sable.mjs`
+
+The script is the SDK without the page. It publishes one `task.created` message, polls until that message is there, prints the payload, and acknowledges it.
+
+```bash
+node --env-file=.env.local sable.mjs
+```
