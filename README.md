@@ -16,13 +16,10 @@ cd sable-example
 npm install
 ```
 
-Create `.env.local` in the project root and put your own bot values in it. Git already ignores that file.
+Copy the example env file and fill in your own bot. `.env.example` is in the repo. `.env.local` stays on your machine, and git already ignores it.
 
-```
-SABLE_CHANNEL_ID=chan_...
-SABLE_PUBLISH_TOKEN=sable_pub_...
-SABLE_RECEIVER_TOKEN=sable_rcv_...
-SABLE_PASSPHRASE=a passphrase you choose
+```bash
+cp .env.example .env.local
 ```
 
 Start the app:
